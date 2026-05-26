@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# DankMono is a paid font; do not commit. Drop your licensed copy at
+# src/porter/static/design-system/fonts/ if you have one — Porter will
+# pick it up via @font-face, and otherwise falls back to JetBrains Mono /
+# SF Mono / Menlo / Consolas / generic monospace.
+src/porter/static/design-system/fonts/DankMono-*.woff2
+
+# Local
+.DS_Store

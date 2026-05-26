@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "porter"
+version = "0.1.0"
+description = "A scholarly localhost services dashboard."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "jinja2>=3.1",
+    "tomli-w>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+porter = "porter.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+porter = ["templates/*.html", "static/**/*"]
+
+[tool.setuptools.exclude-package-data]
+porter = ["static/design-system/fonts/DankMono-*.woff2"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.14",
+]

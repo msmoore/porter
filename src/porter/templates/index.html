@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Porter — running locally</title>
+<link rel="stylesheet" href="/static/design-system/colors_and_type.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='none' stroke='%2314171A' stroke-width='2' stroke-linejoin='round' d='M5 10 L19 10 L26 16 L19 22 L5 22 Z'/><circle cx='9' cy='16' r='1.6' fill='%2314171A'/></svg>" />
+<style>
+  body { min-height: 100vh; padding: 0; }
+
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 56px 96px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 36px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+    color: var(--ink);
+  }
+  .brand .name {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.0625rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .topbar .meta {
+    display: flex;
+    gap: 28px;
+    font-family: var(--font-sans);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--fg-secondary);
+  }
+  .topbar .meta span span {
+    color: var(--fg-tertiary);
+    font-weight: 500;
+    margin-left: 8px;
+  }
+
+  /* ---------- Header ---------- */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 48px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .header h1 {
+    font-size: clamp(2.5rem, 4vw + 0.5rem, 3.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.022em;
+    margin: 0;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+  .header .lede {
+    font-size: 0.9375rem;
+    color: var(--fg-secondary);
+    line-height: 1.4;
+    margin: 0;
+    max-width: 42ch;
+    flex: 0 1 auto;
+  }
+
+  /* ---------- Section head ---------- */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 28px;
+  }
+  .section-head h2 {
+    font-family: var(--font-sans);
+    font-size: var(--fs-micro);
+    font-weight: 700;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .section-head .count {
+    font-family: var(--font-sans);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--fg-tertiary);
+  }
+  .section-head .count b {
+    color: var(--ink);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .section-head .count .sep {
+    color: var(--ink-4);
+    margin: 0 14px;
+  }
+
+  /* ---------- Card grid ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 64px 28px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .card-item {
+    position: relative;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    transition: border-color var(--dur-base) var(--ease-standard),
+                background var(--dur-base) var(--ease-standard);
+  }
+  .card-item a.card {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 0;
+    padding: 24px 26px 22px;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card-item:hover {
+    border-color: var(--ink-3);
+  }
+  .card-item:hover .name {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-blue);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Card head row: index + kind tag */
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .card-head .num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-4);
+    font-feature-settings: "tnum" 1;
+    letter-spacing: 0;
+  }
+  .card-head .kind {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-head .kind::before {
+    content: "";
+    width: 14px;
+    height: 1px;
+    background: var(--ink-3);
+    display: inline-block;
+  }
+  .card-head .kind[data-kind="web"]       { color: var(--accent-orange-ink); }
+  .card-head .kind[data-kind="web"]::before     { background: var(--accent-orange); }
+  .card-head .kind[data-kind="research"]   { color: var(--accent-teal-ink); }
+  .card-head .kind[data-kind="research"]::before { background: var(--accent-teal); }
+  .card-head .kind[data-kind="model"]      { color: var(--accent-plum-ink); }
+  .card-head .kind[data-kind="model"]::before    { background: var(--accent-plum); }
+  .card-head .kind[data-kind="api"]        { color: var(--accent-blue-ink); }
+  .card-head .kind[data-kind="api"]::before      { background: var(--accent-blue); }
+  .card-head .kind[data-kind="datastore"]  { color: var(--accent-gold-ink); }
+  .card-head .kind[data-kind="datastore"]::before { background: var(--accent-gold); }
+  .card-head .kind[data-kind="tool"]       { color: var(--fg-tertiary); }
+  .card-head .kind[data-kind="tool"]::before     { background: var(--ink-4); }
+
+  /* Title + status */
+  .card-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .name {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.013em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent-teal);
+    flex: 0 0 auto;
+    transform: translateY(-2px);
+  }
+  .dot--idle  { background: var(--accent-gold); }
+  .dot--off   { background: transparent; border: 1px solid var(--ink-4); }
+  .dot--error { background: var(--accent-orange); }
+
+  .card-item[data-status="off"] .name { color: var(--ink-3); }
+  .card-item[data-status="off"] .desc { color: var(--ink-4); }
+  .card-item[data-status="off"] .port { color: var(--ink-4); }
+  .card-item[data-status="off"]:hover .name {
+    text-decoration-color: var(--ink-3);
+  }
+
+  /* Port — the prominent address row */
+  .port {
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    color: var(--ink-2);
+    margin-bottom: 12px;
+    font-feature-settings: "tnum" 1;
+  }
+  .port .host  { color: var(--ink-3); }
+  .port .colon { color: var(--ink-4); }
+  .port .num-port { color: var(--ink); font-weight: 700; }
+
+  .desc {
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--fg-secondary);
+    margin-bottom: 22px;
+  }
+
+  /* Card foot: stack on left, uptime on right */
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-sans);
+    font-size: var(--fs-caption);
+    color: var(--fg-tertiary);
+  }
+  .card-foot .stack {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .card-foot .uptime {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* ---------- Footer / legend ---------- */
+  .footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: var(--fs-caption);
+    color: var(--fg-tertiary);
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+  }
+  .legend .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend .item .dot { transform: none; }
+  .footer .right {
+    color: var(--fg-tertiary);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .footer .smallcaps {
+    color: var(--ink-3);
+  }
+  .footer kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1px solid var(--rule);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 1px 6px;
+    color: var(--ink-2);
+    background: var(--paper-2);
+  }
+
+  .empty {
+    padding: 96px 0;
+    text-align: center;
+    color: var(--fg-tertiary);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.125rem;
+  }
+
+  /* ---------- Edit mode ---------- */
+  .edit-toggle {
+    font-family: var(--font-sans);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+    color: var(--fg-tertiary);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 2px 6px 1px;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-standard),
+                border-color var(--dur-fast) var(--ease-standard);
+  }
+  .edit-toggle:hover { color: var(--ink); }
+  .edit-toggle[aria-pressed="true"] {
+    color: var(--accent-blue-ink);
+    border-bottom-color: var(--accent-blue);
+  }
+
+  body.editing .card-item a.card { cursor: default; }
+  body.editing .card-item a.card .name,
+  body.editing .card-item a.card .desc,
+  body.editing .card-item a.card .stack {
+    cursor: text;
+  }
+  body.editing .card-item a.card .kind {
+    cursor: pointer;
+  }
+  body.editing [data-edit-field][contenteditable="true"] {
+    outline: 1px dashed var(--rule-strong);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+  body.editing [data-edit-field][contenteditable="true"]:focus {
+    outline: 1px solid var(--accent-blue);
+    background: var(--paper-2);
+  }
+  body.editing .card-item:hover .name { text-decoration: none; }
+
+  /* Delete affordance — only visible in edit mode */
+  .card-delete {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    width: 20px;
+    height: 20px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-3);
+    cursor: pointer;
+    padding: 0 0 1px;
+    z-index: 2;
+    transition: color var(--dur-fast) var(--ease-standard),
+                border-color var(--dur-fast) var(--ease-standard),
+                background var(--dur-fast) var(--ease-standard);
+  }
+  body.editing .card-delete { display: inline-flex; }
+  .card-delete:hover {
+    color: var(--paper);
+    background: var(--accent-orange);
+    border-color: var(--accent-orange);
+  }
+
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .page { padding: 32px 24px 64px; }
+    .grid { grid-template-columns: 1fr; }
+    .topbar .meta { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="topbar">
+      <div class="brand">
+        <!-- Luggage tag mark: a labelled package, in the system's hairline-stroke idiom -->
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M4.5 9.5 L19 9.5 L26.5 16 L19 22.5 L4.5 22.5 Z" />
+          <circle cx="9" cy="16" r="1.6" fill="currentColor" stroke="none" />
+          <line x1="13.5" y1="13.5" x2="22" y2="13.5" stroke-width="1.2" />
+          <line x1="13.5" y1="16" x2="20.5" y2="16" stroke-width="1.2" />
+          <line x1="13.5" y1="18.5" x2="22" y2="18.5" stroke-width="1.2" />
+        </svg>
+        <span class="name">Porter</span>
+      </div>
+      <div class="meta">
+        <span>host <span id="meta-host">{{ host }}</span></span>
+        <span>uptime <span id="meta-uptime">{{ porter_uptime }}</span></span>
+        <span>checked <span id="checked">just now</span></span>
+        <button class="edit-toggle" id="edit-toggle" type="button" aria-pressed="false">edit</button>
+      </div>
+    </header>
+
+    <section class="header">
+      <h1>Running <em>locally.</em></h1>
+      <p class="lede">A small concierge for the services bound to this machine — what's listening on which port, and whether it's awake right now.</p>
+    </section>
+
+    <div class="section-head">
+      <h2>§ 1 · services bound to this host</h2>
+      <div class="count" id="counts">
+        <b data-count="total">{{ counts.total }}</b>total<span class="sep">·</span><b data-count="ok">{{ counts.ok }}</b>running<span class="sep">·</span><b data-count="idle">{{ counts.idle }}</b>idle<span class="sep">·</span><b data-count="off">{{ counts.off }}</b>offline
+      </div>
+    </div>
+
+    <ol class="grid" id="grid">
+      {% for s in services %}
+      <li class="card-item" data-status="{{ s.status }}" data-port="{{ s.port }}">
+        <button class="card-delete" type="button" aria-label="Remove {{ s.name }}">×</button>
+        <a class="card" href="http://localhost:{{ s.port }}" target="_blank" rel="noopener">
+          <div class="card-head">
+            <span class="num">{{ "%02d"|format(loop.index) }}</span>
+            <span class="kind" data-kind="{{ s.kind }}">{{ s.kind|capitalize }}</span>
+          </div>
+          <div class="card-title">
+            <span class="name" data-edit-field="name">{{ s.name }}</span>
+            <span class="dot {{ s.dot_class }}" aria-label="{{ s.status_label }}"></span>
+          </div>
+          <p class="port"><span class="host">localhost</span><span class="colon">:</span><span class="num-port">{{ s.port }}</span></p>
+          <p class="desc" data-edit-field="description">{{ s.description }}</p>
+          <div class="card-foot">
+            <span class="stack" data-edit-field="stack">{{ s.stack }}</span>
+            <span class="uptime">{{ s.uptime_text }}</span>
+          </div>
+        </a>
+      </li>
+      {% else %}
+      <li class="empty">No services discovered yet. Probing every {{ poll_interval }}s.</li>
+      {% endfor %}
+    </ol>
+
+    <footer class="footer">
+      <div class="legend">
+        <span class="item"><span class="dot"></span>running</span>
+        <span class="item"><span class="dot dot--idle"></span>idle</span>
+        <span class="item"><span class="dot dot--error"></span>error</span>
+        <span class="item"><span class="dot dot--off"></span>offline</span>
+      </div>
+      <div class="right">
+        <span class="smallcaps">refresh</span><kbd>R</kbd>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    const checkedEl = document.getElementById('checked');
+    const countsEl  = document.getElementById('counts');
+    const gridEl    = document.getElementById('grid');
+    const metaUptimeEl = document.getElementById('meta-uptime');
+    const metaHostEl   = document.getElementById('meta-host');
+
+    let lastCheckMs = Date.now();
+
+    function fmtCheckedAgo(deltaMs) {
+      const mins = Math.floor(deltaMs / 60000);
+      if (mins < 1) return 'just now';
+      if (mins === 1) return '1 min ago';
+      return mins + ' min ago';
+    }
+
+    function kindLabel(kind) {
+      return kind.charAt(0).toUpperCase() + kind.slice(1);
+    }
+
+    function renderGrid(services, pollInterval) {
+      if (!services.length) {
+        gridEl.innerHTML = '<li class="empty">No services discovered yet. Probing every ' + pollInterval + 's.</li>';
+        return;
+      }
+      const html = services.map((s, i) => {
+        const idx = String(i + 1).padStart(2, '0');
+        return `
+          <li class="card-item" data-status="${s.status}" data-port="${s.port}">
+            <button class="card-delete" type="button" aria-label="Remove ${escapeHtml(s.name)}">×</button>
+            <a class="card" href="http://localhost:${s.port}" target="_blank" rel="noopener">
+              <div class="card-head">
+                <span class="num">${idx}</span>
+                <span class="kind" data-kind="${s.kind}">${kindLabel(s.kind)}</span>
+              </div>
+              <div class="card-title">
+                <span class="name" data-edit-field="name">${escapeHtml(s.name)}</span>
+                <span class="dot ${s.dot_class}" aria-label="${s.status_label}"></span>
+              </div>
+              <p class="port"><span class="host">localhost</span><span class="colon">:</span><span class="num-port">${s.port}</span></p>
+              <p class="desc" data-edit-field="description">${escapeHtml(s.description)}</p>
+              <div class="card-foot">
+                <span class="stack" data-edit-field="stack">${escapeHtml(s.stack)}</span>
+                <span class="uptime">${escapeHtml(s.uptime_text)}</span>
+              </div>
+            </a>
+          </li>`;
+      }).join('');
+      gridEl.innerHTML = html;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch('/api/services', { cache: 'no-store' });
+        if (!r.ok) return;
+        const data = await r.json();
+        lastCheckMs = Date.now();
+        checkedEl.textContent = 'just now';
+        metaUptimeEl.textContent = data.porter_uptime;
+        metaHostEl.textContent = data.host;
+        countsEl.querySelector('[data-count="total"]').textContent = data.counts.total;
+        countsEl.querySelector('[data-count="ok"]').textContent    = data.counts.ok;
+        countsEl.querySelector('[data-count="idle"]').textContent  = data.counts.idle;
+        countsEl.querySelector('[data-count="off"]').textContent   = data.counts.off;
+        // Don't blow away in-progress edits — pause grid re-render while editing.
+        if (!editing) {
+          renderGrid(data.services, data.poll_interval);
+        }
+      } catch (_err) { /* network blip; try again next tick */ }
+    }
+
+    // ---------- Edit mode ----------
+    const KINDS = ['web', 'research', 'model', 'api', 'datastore', 'tool'];
+    let editing = false;
+    const editToggle = document.getElementById('edit-toggle');
+
+    function markEditable(on) {
+      for (const el of gridEl.querySelectorAll('[data-edit-field]')) {
+        if (on) {
+          el.setAttribute('contenteditable', 'plaintext-only');
+          el.setAttribute('spellcheck', 'false');
+        } else {
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('spellcheck');
+        }
+      }
+    }
+
+    function toggleEdit() {
+      editing = !editing;
+      document.body.classList.toggle('editing', editing);
+      editToggle.setAttribute('aria-pressed', String(editing));
+      editToggle.textContent = editing ? 'done' : 'edit';
+      markEditable(editing);
+      if (!editing) refresh();
+    }
+
+    editToggle.addEventListener('click', toggleEdit);
+
+    async function patchService(port, body) {
+      try {
+        const r = await fetch('/api/services/' + port, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        return r.ok;
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    async function deleteService(port) {
+      try {
+        const r = await fetch('/api/services/' + port, { method: 'DELETE' });
+        return r.ok;
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    async function handleDelete(item) {
+      const port = Number(item.dataset.port);
+      const ok = await deleteService(port);
+      if (!ok) return;
+      item.remove();
+      // Refresh counts without triggering a grid re-render (we're in edit mode).
+      const r = await fetch('/api/services', { cache: 'no-store' });
+      if (!r.ok) return;
+      const data = await r.json();
+      countsEl.querySelector('[data-count="total"]').textContent = data.counts.total;
+      countsEl.querySelector('[data-count="ok"]').textContent    = data.counts.ok;
+      countsEl.querySelector('[data-count="idle"]').textContent  = data.counts.idle;
+      countsEl.querySelector('[data-count="off"]').textContent   = data.counts.off;
+    }
+
+    // Intercept card link clicks + kind cycling + delete while in edit mode.
+    document.addEventListener('click', (e) => {
+      if (!editing) return;
+      const delBtn = e.target.closest('.card-delete');
+      if (delBtn) {
+        e.preventDefault();
+        const item = delBtn.closest('.card-item');
+        if (item) handleDelete(item);
+        return;
+      }
+      const kindEl = e.target.closest('.kind');
+      if (kindEl) {
+        e.preventDefault();
+        const item = kindEl.closest('.card-item');
+        if (!item) return;
+        const port = Number(item.dataset.port);
+        const current = kindEl.dataset.kind;
+        const next = KINDS[(KINDS.indexOf(current) + 1) % KINDS.length];
+        kindEl.dataset.kind = next;
+        kindEl.textContent = next.charAt(0).toUpperCase() + next.slice(1);
+        patchService(port, { kind: next });
+        return;
+      }
+      const card = e.target.closest('a.card');
+      if (card) e.preventDefault();
+    });
+
+    // Save on blur of an editable field.
+    document.addEventListener('focusout', (e) => {
+      if (!editing) return;
+      const el = e.target;
+      if (!(el instanceof Element) || !el.dataset.editField) return;
+      const item = el.closest('.card-item');
+      if (!item) return;
+      const port = Number(item.dataset.port);
+      const field = el.dataset.editField;
+      const value = el.textContent.replace(/\s+/g, ' ').trim();
+      patchService(port, { [field]: value });
+    });
+
+    // Enter commits + blurs; Escape cancels (blur without saving requires reverting).
+    document.addEventListener('keydown', (e) => {
+      if (!editing) return;
+      const el = e.target;
+      if (!(el instanceof Element) || !el.dataset.editField) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        el.blur();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        el.blur();
+        refresh();
+      }
+    });
+
+    // Refresh data on the configured poll interval (server tells us in the payload).
+    refresh();
+    setInterval(refresh, 5000);
+
+    // Bump the "checked X min ago" text every 30s based on local clock.
+    setInterval(() => {
+      checkedEl.textContent = fmtCheckedAgo(Date.now() - lastCheckMs);
+    }, 30000);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const t = e.target;
+        if (t instanceof Element && (t.isContentEditable || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        refresh();
+      }
+    });
+  </script>
+</body>
+</html>
